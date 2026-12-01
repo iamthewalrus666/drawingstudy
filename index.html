@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>手書き数字ラボ</title>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>あなたの字を覚えるセイウチ</title>
 <style>
 :root{--bg:#f1fbf6;--b2:#e3f3ff;--fg:#2f4a45;--card:#fff;--bd:#bfe3d4;--ac:#3fbf9a;--ok:#d6f5e8;--dim:#6b8a82;--c1:#a8e6cf;--pl:#4a3350;--desk:#d4ecf7;--bad:#c0446f;--dot:#cfe9de;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1c1a;--b2:#142836;--fg:#e4f4ee;--card:#1a2b28;--bd:#2f4a44;--ac:#2f9c7c;--ok:#1f4a40;--dim:#9dbdb4;--c1:#7fd6b8;--desk:#2d4a58;--bad:#ff9db8}}
@@ -45,18 +45,34 @@ canvas#net{width:100%;height:180px;display:block;border-radius:18px;background:v
 @keyframes pop{0%{transform:scale(0);opacity:0}50%{opacity:1}100%{transform:scale(1.3) translateY(-8px);opacity:0}}
 @keyframes tw{50%{opacity:.35}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.cap{font-size:13px;color:var(--dim);margin:0;line-height:1.5}.cap b{color:var(--fg)}
+canvas#nv{width:100%;aspect-ratio:2/1;display:block;border-radius:18px;background:var(--card);box-shadow:0 0 0 2px var(--bd)}
+#help{margin-left:auto;padding:2px 12px;border-radius:50%;font-weight:700}
+#pop{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}#pop[hidden]{display:none}
+#pop>div{background:var(--card);border:2px solid var(--bd);border-radius:22px;padding:18px;max-width:420px;max-height:90svh;overflow:auto}
+#pop h2{margin:0 0 8px;font-size:18px}#pop p,#pop li{font-size:14px;line-height:1.6;margin:0}#pop ol{padding-left:20px;margin:8px 0 14px}#pop li{margin-bottom:6px}
+#pop button{width:100%;background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700}
+#info{text-align:center}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:14px;font-size:14px;z-index:10;max-width:90vw}#toast[hidden]{display:none}
 </style></head><body><main>
-<header><h1>手書き数字ラボ</h1><small>書いて・教えて・育てる</small></header>
-<section class="top"><svg id="mc" data-s="idle" viewBox="0 0 140 120" aria-hidden="true"><rect x="12" y="92" width="116" height="18" rx="9" fill="var(--desk)"/><rect x="42" y="84" width="56" height="12" rx="3" fill="#fff"/><g id="bd"><line x1="70" y1="24" x2="70" y2="13" stroke="#4a3350" stroke-width="2"/><circle class="sp" cx="70" cy="10" r="4.5" fill="#ffd36e"/><circle cx="70" cy="58" r="34" fill="var(--c1)"/><g class="eye"><ellipse cx="58" cy="56" rx="3.6" ry="4.8" fill="#4a3350"/><ellipse cx="82" cy="56" rx="3.6" ry="4.8" fill="#4a3350"/></g><ellipse cx="49" cy="66" rx="6" ry="3.6" fill="#ff8fb0" opacity=".55"/><ellipse cx="91" cy="66" rx="6" ry="3.6" fill="#ff8fb0" opacity=".55"/><path class="m1" d="M64 66q6 6 12 0"/><path class="m2" d="M65 68q5-4 10 0"/><path class="m3" d="M63 64q7 13 14 0z" fill="#8a3358"/><path class="sw" d="M98 38q5 7 0 10q-5-3 0-10z" fill="#8fd3ff"/></g><circle cx="46" cy="88" r="6" fill="var(--c1)"/><g class="pn"><circle cx="94" cy="88" r="6" fill="var(--c1)"/><path d="M96 86l10-14" stroke="#f2b44d" stroke-width="3.5" stroke-linecap="round"/></g><g class="st"><text x="20" y="40">✦</text><text x="108" y="34">✦</text><text x="116" y="72">✧</text></g></svg>
+<header><h1>あなたの字を覚えるセイウチ</h1><small>書いて・教えて・育てる</small><button id="help" aria-label="説明を見る">？</button></header>
+<section class="top"><svg id="mc" data-s="idle" viewBox="0 0 140 120" aria-hidden="true"><g id="bd"><line x1="70" y1="31" x2="70" y2="21" stroke="#5a3b32" stroke-width="2"/><circle class="sp" cx="70" cy="18" r="4.5" fill="#ffd36e"/><ellipse cx="70" cy="62" rx="40" ry="32" fill="#d6b393"/><circle cx="62" cy="66" r="11" fill="#f6e8d8"/><circle cx="78" cy="66" r="11" fill="#f6e8d8"/><ellipse cx="70" cy="58" rx="5.5" ry="3.6" fill="#5a3b32"/><g fill="#b08968"><circle cx="60" cy="64" r="1.3"/><circle cx="64" cy="69" r="1.3"/><circle cx="76" cy="69" r="1.3"/><circle cx="80" cy="64" r="1.3"/></g><path class="m1" d="M66 71q4 4 8 0"/><path class="m2" d="M67 73q3-3 6 0"/><path class="m3" d="M65 70q5 10 10 0z" fill="#8a3358"/><path d="M61 74q-3 11 1 13q4-2 3-13z" fill="#fff" stroke="#e8dccb"/><path d="M79 74q3 11-1 13q-4-2-3-13z" fill="#fff" stroke="#e8dccb"/><g class="eye"><ellipse cx="54" cy="48" rx="3.4" ry="4.4" fill="#3b2a30"/><ellipse cx="86" cy="48" rx="3.4" ry="4.4" fill="#3b2a30"/><circle cx="55.2" cy="46.6" r="1.1" fill="#fff"/><circle cx="87.2" cy="46.6" r="1.1" fill="#fff"/></g><ellipse cx="45" cy="60" rx="6" ry="3.6" fill="#ff9db0" opacity=".5"/><ellipse cx="95" cy="60" rx="6" ry="3.6" fill="#ff9db0" opacity=".5"/><path class="sw" d="M100 36q5 7 0 10q-5-3 0-10z" fill="#8fd3ff"/></g><rect x="12" y="92" width="116" height="18" rx="9" fill="var(--desk)"/><rect x="42" y="84" width="56" height="12" rx="3" fill="#fff"/><circle cx="44" cy="90" r="7" fill="#c9a27f"/><g class="pn"><circle cx="96" cy="90" r="7" fill="#c9a27f"/><path d="M96 86l10-14" stroke="#f2b44d" stroke-width="3.5" stroke-linecap="round"/></g><g class="st"><text x="20" y="40">✦</text><text x="108" y="34">✦</text><text x="116" y="72">✧</text></g></svg>
 <div class="bub"><div id="say"></div><i id="bar"><b></b></i></div></section>
 <canvas id="pad" width="256" height="256" aria-label="数字の手書き欄"></canvas>
-<p id="hint">書いたら、正解の数字をタップして教えてね（合っていてもOK）</p>
+<p id="hint">書いたら、正解の数字をタップして教えてね。予想が当たっていても、タップすると「正解だよ」と伝わって、もっと自信がつくよ</p>
 <div id="keys" class="grid"></div>
+<p class="cap"><b>頭の中</b>　線は、緑＝後押し／青＝抑える。光るほど、今の字に反応中</p>
 <canvas id="net" aria-label="ニューラルネットの内部"></canvas>
+<p class="cap"><b>ニューロンの視点</b>　32個それぞれが「どこを見ているか」。緑＝ここにインクがあると反応、青＝あると反応しにくい。枠が光るほど、今の字に反応中</p>
+<canvas id="nv" aria-label="各ニューロンが見ている場所"></canvas>
+<p id="info" class="cap"></p>
 <div class="acts"><button id="erase">書き直す</button><button id="fit">訓練する</button><button id="reset">リセット</button></div>
+<p class="cap"><b>「訓練する」とは？</b>　いままで教えた字を全部、150周くりかえし勉強し直します（最初からやり直し）。字が増えるほど時間がかかります。なお、正解をタップするたびに、続きから30周だけ軽く復習しています。</p>
 </main>
+<div id="toast" hidden></div>
+<div id="pop" role="dialog" aria-modal="true" aria-labelledby="pt"><div><h2 id="pt">あなたの字を覚えるセイウチ</h2><p>手書きの数字を、ニューラルネットが少しずつ覚えていく様子を眺めるアプリです。</p><ol><li><b>書く</b>：数字を1つ書くと、セイウチが予想します。最初は何も知りません</li><li><b>教える</b>：下の数字ボタンで正解をタップ。そのたびに、続きから30周だけ復習します</li><li><b>訓練する</b>：いままで教えた字を全部、150周くりかえし勉強し直します</li><li><b>のぞく</b>：「頭の中」と「ニューロンの視点」で、育っていく様子が見えます</li></ol><button id="go">はじめる</button></div></div>
 <script>
-const el=id=>document.getElementById(id),pad=el('pad'),ctx=pad.getContext('2d',{willReadFrequently:true}),nc=el('net'),ng=nc.getContext('2d'),mc=el('mc'),H=32,KS='digit-lab-v1',KN='digit-lab-nn-v3',N10=[0,1,2,3,4,5,6,7,8,9];
+const el=id=>document.getElementById(id),pad=el('pad'),ctx=pad.getContext('2d',{willReadFrequently:true}),nc=el('net'),ng=nc.getContext('2d'),mc=el('mc'),nv=el('nv'),nvg=nv.getContext('2d'),H=32,KS='digit-lab-v1',KN='digit-lab-nn-v3',N10=[0,1,2,3,4,5,6,7,8,9];
 let fresh=false,samples=[],sN=[],net=null,ink=false,pointer=null,frame=0,bounds=[256,256,0,0],last,busy=false,cur=null;
 const norm=a=>Float32Array.from(a,t=>t/255),say=t=>el('say').textContent=t,mcs=s=>mc.dataset.s=s,r3=()=>Math.floor(Math.random()*3)-1;
 try{samples=JSON.parse(localStorage.getItem(KS)||'[]');sN=samples.map(([n,a])=>[n,norm(a)])}catch{}
@@ -80,27 +96,32 @@ function step(x,y,lr){
 }
 function shift(v,dx,dy){const o=new Float32Array(256);for(let y=0;y<16;y++)for(let x=0;x<16;x++){const sx=x-dx,sy=y-dy;if(sx>=0&&sx<16&&sy>=0&&sy<16)o[y*16+x]=v[sy*16+sx]}return o}
 const argmax=a=>a.indexOf(Math.max(...a));
+const toast=t=>{const e=el('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3500)};
+function info(){
+ const w=net.W1;let s=0,q=0;for(const v of w){s+=v;q+=v*v}const m=s/w.length,sd=Math.sqrt(Math.max(0,q/w.length-m*m));
+ el('info').innerHTML='<b>教えた字</b> '+sN.length+'個　<b>ネット</b> '+(busy?'訓練中…':fresh?'まだ何も知らない（重みは乱数＝リセットのたびに値が変わる）':'訓練済み')+'<br>重み '+(w.length+net.W2.length).toLocaleString()+'個　ばらつき '+sd.toFixed(3)+'　先頭5つ: '+Array.from(w.slice(0,5),v=>v.toFixed(3)).join(', ');
+}
 function saveNet(){try{const r=a=>Array.from(a,v=>Math.round(v*1e4)/1e4);localStorage.setItem(KN,JSON.stringify({W1:r(net.W1),b1:r(net.b1),W2:r(net.W2),b2:r(net.b2)}))}catch{}}
 /* --- 訓練（ミニキャラが勉強） --- */
 function train(scratch,E,pace,quick){
  if(busy)return;const data=sN;if(!data.length){say('まず数字を書いて、正解をタップして教えてね！');return}
  if(scratch||!net)init();
- busy=true;el('fit').disabled=true;mcs('study');let ep=0;if(quick)say('ふむふむ…おぼえるね！');
+ busy=true;el('fit').disabled=true;mcs('study');let ep=0;if(quick)say('ふむふむ…おぼえるね！');info();
  (function run(){
   const lr=.03*(1-.7*ep/E);
   for(const i of data.map((_,k)=>k).sort(()=>Math.random()-.5)){const[n,v]=data[i];step(shift(v,r3(),r3()),n,lr)}
-  ep++;const f=ep/E;el('bar').firstChild.style.width=100*f+'%';
+  ep++;const f=ep/E;el('bar').firstChild.style.width=100*f+'%';info();
   if(!quick)say(f<.34?'うーん…むずかしい！':f<.67?'なるほど…！メモメモ✎':'もうちょっと！ふぁいと〜！');
   const[n,v]=data[(Math.random()*data.length)|0],[h,p]=fwd(v);drawNet(v,h,p);
   if(ep<E){setTimeout(run,pace);return}
-  busy=false;fresh=false;el('fit').disabled=false;saveNet();
+  busy=false;fresh=false;el('fit').disabled=false;saveNet();info();
   const ok=sN.filter(([n,v])=>argmax(fwd(v)[1])===n).length;
   mcs('done');say('できた！おぼえたよ〜 ✨（'+sN.length+'個中 '+ok+'個正解）');
   setTimeout(()=>{mcs('idle');el('bar').firstChild.style.width='0';if(ink)predict();else{say('数字を書いてみてね！');drawNet(null)}},2400);
  })();
 }
 /* --- ネットの可視化 --- */
-function sizeNet(){const d=devicePixelRatio||1;nc.width=nc.clientWidth*d;nc.height=nc.clientHeight*d;drawNet(null)}
+function sizeNet(){const d=devicePixelRatio||1;nc.width=nc.clientWidth*d;nc.height=nc.clientHeight*d;nv.width=nv.clientWidth*d;nv.height=nv.clientHeight*d;drawNet(null)}
 function drawNet(v,h,p){
  if(!net)return;
  const g=ng,W=nc.width,Hh=nc.height,d=W/nc.clientWidth,pd=10*d,fg=getComputedStyle(document.documentElement).getPropertyValue('--fg')||'#333';
@@ -116,6 +137,18 @@ function drawNet(v,h,p){
  for(let j=0;j<H;j++){g.fillStyle='rgba(70,190,150,'+(.25+.75*(h?h[j]/hm:0))+')';g.beginPath();g.arc(xh,hy(j),Math.min(2.6*d,(Hh-2*pd)/H*.42),0,7);g.fill()}
  const mx=p?Math.max(...p):1,r=Math.min(8*d,(Hh-2*pd)/10*.46);g.font='bold '+9*d+'px system-ui';g.textAlign='center';g.textBaseline='middle';
  for(let k=0;k<10;k++){g.fillStyle='rgba(70,190,150,'+(.2+.8*(p?p[k]:0))+')';g.beginPath();g.arc(xo,oy(k),r,0,7);g.fill();if(p&&p[k]===mx){g.strokeStyle=fg;g.lineWidth=1.5*d;g.stroke()}g.fillStyle=fg;g.fillText(k,xo,oy(k)+.5*d)}
+ drawNV(h);
+}
+/* --- ニューロンの視点: 隠れ層32個の重み（16×16）を絵にする --- */
+function drawNV(h){
+ const g=nvg,W=nv.width,C=8,t=W/C,d=W/nv.clientWidth,hm=h?Math.max(...h,1e-6):1;
+ g.clearRect(0,0,W,nv.height);
+ for(let j=0;j<H;j++){
+  const ox=(j%C)*t,oy=Math.floor(j/C)*t,act=h?h[j]/hm:.3,c=(t-3*d)/16;let m=1e-6;
+  for(let i=0;i<256;i++)m=Math.max(m,Math.abs(net.W1[j*256+i]));
+  for(let i=0;i<256;i++){const w=net.W1[j*256+i]/m;if(Math.abs(w)<.12)continue;g.fillStyle=w>0?'rgb(60,185,145)':'rgb(110,150,255)';g.globalAlpha=(.3+.7*act)*Math.min(1,Math.abs(w));g.fillRect(ox+1.5*d+(i%16)*c,oy+1.5*d+Math.floor(i/16)*c,c,c)}
+  g.globalAlpha=1;g.strokeStyle='rgba(70,190,150,'+(.15+.85*act)+')';g.lineWidth=1.5*d;g.strokeRect(ox+d,oy+d,t-2*d,t-2*d);
+ }
 }
 /* --- 予測・教える --- */
 function predict(){
@@ -145,11 +178,16 @@ pad.onlostpointercapture=()=>pointer=null;
 el('erase').onclick=()=>{clearPad();if(!busy)say('数字を書いてみてね！')};
 el('fit').onclick=()=>train(true,150,28);
 el('reset').onclick=()=>{
- if(busy||!window.confirm('保存したサンプル '+samples.length+' 件と訓練済みのネットを消します。リセットしますか？'))return;
+ if(busy)return;const rb=el('reset');
+ if(!rb.dataset.arm){rb.dataset.arm=setTimeout(()=>{delete rb.dataset.arm;rb.textContent='リセット'},3000);rb.textContent='もう一度押すと消します';return}
+ clearTimeout(+rb.dataset.arm);delete rb.dataset.arm;rb.textContent='リセット';
  try{localStorage.removeItem(KS);localStorage.removeItem(KN)}catch{say('保存データを削除できませんでした。もう一度お試しください。');return}
- samples=[];sN=[];init();fresh=true;clearPad();say('リセットしたよ。正解の数字をタップして教えてね！');
+ const n0=samples.length;samples=[];sN=[];init();fresh=true;clearPad();info();say('リセットしたよ。正解の数字をタップして教えてね！');toast('リセット完了：教えた字 '+n0+'個を消して、重みを乱数で作り直しました');
 };
+const pop=el('pop'),closePop=()=>{pop.hidden=true;try{localStorage.setItem('digit-lab-intro-v1','1')}catch{}};
+el('go').onclick=closePop;el('help').onclick=()=>pop.hidden=false;
+try{if(localStorage.getItem('digit-lab-intro-v1'))pop.hidden=true}catch{}
 addEventListener('resize',sizeNet);
 sizeNet();clearPad();
-fresh=!net;if(!net)init();say(fresh?'数字を書いて、正解の数字をタップして教えてね！':'数字を書いてみてね！');drawNet(null);
+fresh=!net;if(!net)init();info();say(fresh?'数字を書いて、正解の数字をタップして教えてね！':'数字を書いてみてね！');drawNet(null);
 </script></body></html>
