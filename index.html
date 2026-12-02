@@ -4,6 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>あなたの字を覚えるセイウチ</title>
+<meta name="description" content="ビルド不要・依存ゼロのHTML1ファイル。ブラウザ内だけでゼロから手書き数字を学習し、32個のニューロンが育って動く様子をのぞける育成AIアプリ。">
+<meta name="theme-color" content="#3fbf9a">
+<!-- ▼ 公開URLが決まったら og:url と og:image のURLを差し替えてください -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="あなたの字を覚えるセイウチ">
+<meta property="og:title" content="あなたの字を覚えるセイウチ｜書いて・教えて・育てるAI">
+<meta property="og:description" content="書いた数字をその場で学習！32個のニューロンが光り、得意な数字へ引っ越していく様子を眺めるブラウザ完結の手書き数字育成アプリ。">
+<meta property="og:url" content="https://あなたの公開URL/">
+<meta property="og:image" content="https://あなたの公開URL/ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="あなたの字を覚えるセイウチ｜書いて・教えて・育てるAI">
+<meta name="twitter:description" content="ビルド不要・依存ゼロのHTML1ファイル。あなたのクセ字をセイウチが少しずつ覚えていく育成ニューラルネット。">
+<meta name="twitter:image" content="https://あなたの公開URL/ogp.png">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23f1fbf6'/%3E%3Cline x1='32' y1='13' x2='32' y2='7' stroke='%235a3b32' stroke-width='2'/%3E%3Ccircle cx='32' cy='6' r='3' fill='%23ffd36e'/%3E%3Cellipse cx='32' cy='35' rx='24' ry='20' fill='%23d6b393'/%3E%3Ccircle cx='27' cy='38' r='7' fill='%23f6e8d8'/%3E%3Ccircle cx='37' cy='38' r='7' fill='%23f6e8d8'/%3E%3Cellipse cx='32' cy='33' rx='3.6' ry='2.4' fill='%235a3b32'/%3E%3Cpath d='M26 43q-2 7 .8 8q2.5-1.2 1.8-8z' fill='%23fff' stroke='%23e8dccb' stroke-width='.8'/%3E%3Cpath d='M38 43q2 7-.8 8q-2.5-1.2-1.8-8z' fill='%23fff' stroke='%23e8dccb' stroke-width='.8'/%3E%3Ccircle cx='22' cy='27' r='2.6' fill='%233b2a30'/%3E%3Ccircle cx='42' cy='27' r='2.6' fill='%233b2a30'/%3E%3Ccircle cx='22.8' cy='26.2' r='.8' fill='%23fff'/%3E%3Ccircle cx='42.8' cy='26.2' r='.8' fill='%23fff'/%3E%3Cellipse cx='17' cy='34' rx='3.8' ry='2.2' fill='%23ff9db0' opacity='.55'/%3E%3Cellipse cx='47' cy='34' rx='3.8' ry='2.2' fill='%23ff9db0' opacity='.55'/%3E%3C/svg%3E">
 <style>
 :root {
   --bg: #f1fbf6; --b2: #e3f3ff; --fg: #2f4a45; --card: #fff;
@@ -100,7 +114,7 @@ button:disabled { opacity: .5; cursor: default; }
   line-height: 1; font-weight: 700; color: var(--dim); opacity: .5;
 }
 .grid .cnt.on { color: var(--ac); opacity: 1; }
-.best { background: var(--ok) !important; border-color: var(--ac) !important; box-shadow: 0 0 14px #18c98e55; }
+.best { background: var(--ok) !important; border-color: var(--ac) !important; box-shadow: 0 0 14px #18c98e55; opacity: 1 !important; }
 .acts { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 .acts button { font-size: 14px; }
 #fit { background: var(--ac); border-color: var(--ac); color: #fff; font-weight: 700; }
@@ -330,7 +344,7 @@ canvas#nvz {
     <p>手書きの数字を、ニューラルネットが少しずつ覚えていく様子を眺めるアプリです。</p>
     <ol>
       <li><b>書く</b>：下の枠に数字を書くと、今の判断に反応したニューロンと線が太く明るく光ります</li>
-      <li><b>教える</b>：上の数字ボタンで正解をタップ。覚えるほどニューロンが得意な数字へ動き、セイウチも進化します</li>
+      <li><b>教える</b>：上の数字ボタンで正解をタップ。勘違いしていた光が正解へ移り変わり、セイウチも進化します</li>
       <li><b>すぐ試す</b>：「お手本で予習」を押すと、0〜9をまとめて予習してすぐ遊べます</li>
       <li><b>のぞく</b>：ニューロンの粒や下の32マスをタップすると、どの数字に反応しやすいか詳しく見られます</li>
     </ol>
@@ -637,6 +651,22 @@ function syncCounts() {
   });
 }
 
+function showKeyProbs(p) {
+  if (!p) {
+    for (const e of el('keys').children) {
+      e.querySelector('.pct').textContent = '—';
+      e.classList.remove('best');
+    }
+    return;
+  }
+  const m = Math.max(...p);
+  N10.forEach(n => {
+    const e = el('keys').children[n];
+    e.querySelector('.pct').textContent = Math.round(100 * p[n]) + '%';
+    e.classList.toggle('best', p[n] === m);
+  });
+}
+
 function info() {
   const w = net.W1;
   let s = 0, q = 0;
@@ -666,8 +696,8 @@ function saveNet() {
   }
 }
 
-/* --- 訓練（ミニキャラが勉強） --- */
-function train(scratch, E, pace, quick) {
+/* --- 訓練（教えた直後はその字を映し続け、勘違いが直る瞬間を見せる） --- */
+function train(scratch, E, pace, quick, focusSample) {
   if (busy) return;
   const data = sN;
   if (!data.length) { say('まず数字を書いて、正解をタップして教えてね！'); return; }
@@ -675,7 +705,8 @@ function train(scratch, E, pace, quick) {
   if (scratch || !net) init();
   busy = true; syncUI(); mcs('study');
   let ep = 0;
-  if (quick) say('ふむふむ…おぼえるね！');
+  if (quick && focusSample) say('ふむふむ…「' + focusSample[0] + '」なんだね！おぼえるよ');
+  else if (quick) say('ふむふむ…おぼえるね！');
   info();
   (function run() {
     const lr = .03 * (1 - .7 * ep / E);
@@ -688,6 +719,9 @@ function train(scratch, E, pace, quick) {
       const [n, v] = data[i];
       step(shift(v, r3(), r3()), n, lr);
     }
+    if (focusSample) {
+      step(focusSample[1], focusSample[0], lr * .6);
+    }
     ep++;
     const f = ep / E;
     el('bar').firstChild.style.width = (100 * f) + '%';
@@ -695,9 +729,16 @@ function train(scratch, E, pace, quick) {
     if (!quick) {
       say(f < .34 ? 'うーん…むずかしい！' : f < .67 ? 'なるほど…！メモメモ✎' : 'もうちょっと！ふぁいと〜！');
     }
-    const [n, v] = data[(Math.random() * data.length) | 0];
-    const [h, p] = fwd(v);
+    const viewV = focusSample ? focusSample[1] : data[(Math.random() * data.length) | 0][1];
+    const [h, p] = fwd(viewV);
     curAct = h; curPred = p;
+    if (focusSample) {
+      showKeyProbs(p);
+      const guess = argmax(p);
+      if (guess === focusSample[0] && f > .35) {
+        say('あ！「' + focusSample[0] + '」に見えてきた！ ' + Math.round(100 * p[focusSample[0]]) + '%');
+      }
+    }
     fresh = false;
     updateNodeTargets(false);
     for (let j = 0; j < H; j++) nodes[j].kick = Math.min(1, nodes[j].kick + .35);
@@ -715,7 +756,11 @@ function train(scratch, E, pace, quick) {
       mcs('idle');
       el('bar').firstChild.style.width = '0';
       if (ink) predict();
-      else { curAct = null; curPred = null; say('数字を書いてみてね！'); drawNV(null); if (reduceMotion) drawOrganicNet(performance.now()); }
+      else {
+        curAct = null; curPred = null; showKeyProbs(null);
+        say('数字を書いてみてね！'); drawNV(null);
+        if (reduceMotion) drawOrganicNet(performance.now());
+      }
     }, 2400);
   })();
 }
@@ -890,7 +935,6 @@ function drawOrganicNet(ts) {
   g.lineCap = 'round';
 
   const hasSel = selN >= 0;
-  /* すべて同じエメラルド系の単色で、太さと明るさだけ変える */
   const dimCol = dark ? '120,162,150' : '115,152,142';
   const litCol = dark ? '52,238,174' : '14,186,128';
   const brightCol = dark ? '195,255,232' : '130,242,202';
@@ -904,7 +948,7 @@ function drawOrganicNet(ts) {
   let wPosMax = 1e-6;
   for (let i = 0; i < net.W2.length; i++) if (net.W2[i] > wPosMax) wPosMax = net.W2[i];
 
-  /* 1. 入力線（手書き欄 → ニューロン） */
+  /* 1. 入力線（手書き欄 -> ニューロン） */
   for (const j of order) {
     const nd = nodes[j];
     const pick = j === selN;
@@ -949,7 +993,7 @@ function drawOrganicNet(ts) {
     }
   }
 
-  /* 2. 出力線（ニューロン → 0〜9ボタン：正の結びつきのみを太さと明るさで表示） */
+  /* 2. 出力線（ニューロン -> 0〜9ボタン） */
   for (const j of order) {
     const nd = nodes[j];
     const pick = j === selN;
@@ -981,7 +1025,6 @@ function drawOrganicNet(ts) {
         g.strokeStyle = 'rgba(' + dimCol + ',.035)';
         strokeCurve(g, cv);
       } else if (focusAmt > .05) {
-        /* 今の予想数字に効いている線ほど一段と太く明るくする */
         const voteBoost = curPred ? (.35 + .85 * curPred[k] + (k === bestK ? .35 : 0)) : 1;
         const sig = Math.min(1, fire * normW * voteBoost);
         if (sig < .05) {
@@ -1009,7 +1052,7 @@ function drawOrganicNet(ts) {
     }
   }
 
-  /* 3. 光の粒（今の判断へ向かう信号） */
+  /* 3. 光の粒（パルス） */
   for (let i = pulses.length - 1; i >= 0; i--) {
     const p = pulses[i];
     p.t += p.spd;
@@ -1026,7 +1069,7 @@ function drawOrganicNet(ts) {
     g.beginPath(); g.arc(px, py, sz * .48, 0, 7); g.fill();
   }
 
-  /* 4. ニューロン本体（32個の粒：小さい・暗い＝お休み／大きい・明るい＝反応中） */
+  /* 4. ニューロン本体 */
   for (const j of order) {
     const nd = nodes[j];
     const pick = j === selN;
@@ -1094,7 +1137,7 @@ function startLoop() {
   })(performance.now());
 }
 
-/* --- ニューロンの視点: 隠れ層32個が見ている場所（単色の濃さ＋明るさ） --- */
+/* --- ニューロンの視点: 隠れ層32個が見ている場所 --- */
 function drawNV(h) {
   if (!nv.width || !nv.height || !net) return;
   const g = nvg, W = nv.width, C = 8, t = W / C, d = devicePixelRatio || 1;
@@ -1239,11 +1282,7 @@ function predict() {
   if (!ink || busy) return;
   const v = norm(vector()), [h, p] = fwd(v), m = Math.max(...p), k = argmax(p);
   cur = v; curAct = h; curPred = p;
-  N10.forEach(n => {
-    const e = el('keys').children[n];
-    e.querySelector('.pct').textContent = Math.round(100 * p[n]) + '%';
-    e.classList.toggle('best', p[n] === m);
-  });
+  showKeyProbs(p);
   drawNV(h);
   spawnPulses(h, p, false);
   if (reduceMotion) drawOrganicNet(performance.now());
@@ -1254,10 +1293,7 @@ function clearPad() {
   if (frame) { cancelAnimationFrame(frame); frame = 0; }
   ctx.clearRect(0, 0, 256, 256);
   ink = false; pointer = null; cur = null; bounds = [256, 256, 0, 0];
-  for (const e of el('keys').children) {
-    e.querySelector('.pct').textContent = '—';
-    e.classList.remove('best');
-  }
+  showKeyProbs(null);
   syncUI();
   if (!busy) {
     curAct = null; curPred = null;
@@ -1273,7 +1309,7 @@ function teach(n) {
   samples.push([n, raw]); sN.push([n, v]);
   saveSamples(); syncCounts(); updateRank(true);
   clearPad();
-  train(false, 30, 14, true);
+  train(false, 30, 14, true, [n, v]);
 }
 
 N10.forEach(n => {
@@ -1341,7 +1377,7 @@ el('undo').onclick = () => {
     syncCounts(); syncUI(); updateRank(false); updateNodeTargets(false); info();
     if (ink) predict();
     else {
-      curAct = null; curPred = null; drawNV(null);
+      curAct = null; curPred = null; showKeyProbs(null); drawNV(null);
       if (reduceMotion) drawOrganicNet(performance.now());
       say(fresh ? 'まだ何も知らないよ。正解の数字をタップして教えてね！' : '1つ前に戻したよ。数字を書いてみてね！');
     }
@@ -1350,7 +1386,7 @@ el('undo').onclick = () => {
     const [lastN] = samples.pop(); sN.pop(); saveSamples();
     if (!samples.length) { init(); fresh = true; try { localStorage.removeItem(KN); } catch {} }
     syncCounts(); syncUI(); updateRank(false); updateNodeTargets(false); info();
-    if (ink) predict(); else { curAct = null; curPred = null; drawNV(null); if (reduceMotion) drawOrganicNet(performance.now()); }
+    if (ink) predict(); else { curAct = null; curPred = null; showKeyProbs(null); drawNV(null); if (reduceMotion) drawOrganicNet(performance.now()); }
     say(fresh ? '教えた字が0個になったよ。また教えてね！' : '直近の「' + lastN + '」を消したよ（反映するには「訓練する」を押してね）');
     toast('「' + lastN + '」を削除しました');
   }
