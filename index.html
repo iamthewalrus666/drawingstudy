@@ -54,8 +54,21 @@ header small { color: var(--dim); font-size: 13px; }
 #say { font-size: 15px; font-weight: 600; }
 #bar { display: block; height: 7px; border-radius: 9px; background: var(--ok); margin-top: 8px; overflow: hidden; }
 #bar b { display: block; height: 100%; width: 0; background: var(--ac); border-radius: 9px; transition: width .15s; }
+
+/* --- ボタン＋有機ニューロン＋手書き欄の一体ステージ --- */
+.stage { position: relative; display: flex; flex-direction: column; }
+canvas#net {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  display: block; z-index: 1; cursor: pointer;
+}
+.grid {
+  position: relative; z-index: 2;
+  display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px;
+}
 canvas#pad {
-  width: min(100%, 40svh, 340px); aspect-ratio: 1; display: block; margin: auto;
+  position: relative; z-index: 2;
+  width: min(100%, 38svh, 310px); aspect-ratio: 1;
+  display: block; margin: 136px auto 0;
   touch-action: none; border-radius: 24px; border: 3px solid var(--bd);
   background-color: #fff;
   background-image: radial-gradient(var(--dot) 1.2px, transparent 1.2px);
@@ -63,7 +76,7 @@ canvas#pad {
   box-shadow: 0 4px 18px #3fbf9a22;
 }
 #hint { font-size: 13px; color: var(--dim); margin: 0; text-align: center; }
-.grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
+
 button {
   border: 2px solid var(--bd); border-radius: 14px; background: var(--card);
   color: var(--fg); font: inherit; cursor: pointer; padding: 8px 12px;
@@ -79,13 +92,15 @@ button:disabled { opacity: .5; cursor: default; }
 }
 .grid .cnt.on { color: var(--ac); opacity: 1; }
 .best { background: var(--ok) !important; border-color: var(--ac) !important; }
-canvas#net { width: 100%; height: 180px; display: block; border-radius: 18px; background: var(--card); border: 2px solid var(--bd); }
 .acts { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 .acts button { font-size: 14px; }
 #fit { background: var(--ac); border-color: var(--ac); color: #fff; font-weight: 700; }
 #seed { border-color: var(--ac); }
 #reset { color: var(--bad); }
-@media (max-width: 480px) { .grid { grid-template-columns: repeat(5, 1fr); } }
+@media (max-width: 480px) {
+  .grid { grid-template-columns: repeat(5, 1fr); }
+  canvas#pad { margin-top: 118px; }
+}
 
 /* --- セイウチ＆成長アクセサリ --- */
 #mc { width: 96px; flex: none; overflow: visible; }
@@ -257,14 +272,25 @@ canvas#nvz {
     </div>
   </section>
 
-  <canvas id="pad" width="256" height="256" aria-label="数字の手書き欄"></canvas>
-  <p id="hint">書いたら、正解の数字をタップして教えてね（右上の数字＝教えた回数）。すぐ試したい時は下の「お手本で予習」もOK</p>
-  <div id="keys" class="grid"></div>
+  <p id="hint">下の枠に書いて、上の正解ボタンをタップしてね（すぐ試したい時は下の「お手本で予習」もOK）</p>
 
-  <p class="cap"><b>頭の中</b>　線は、緑＝後押し／青＝抑える。光るほど、今の字に反応中</p>
-  <canvas id="net" aria-label="ニューラルネットの内部"></canvas>
+  <section id="stage" class="stage">
+    <canvas id="net" aria-label="手書き欄と数字ボタンをつなぐニューラルネット"></canvas>
+    <div id="keys" class="grid"></div>
+    <canvas id="pad" width="256" height="256" aria-label="数字の手書き欄"></canvas>
+  </section>
 
-  <p class="cap"><b>ニューロンの視点</b>　32個それぞれが「どこを見ているか」。<b>マスをタップ</b>すると、どの数字に効いているか詳しく見られます</p>
+  <p class="cap"><b>頭の中（上の神経網）</b>　緑＝後押し／青＝抑える。学習すると32個のニューロンが得意な数字のほうへ引っ越し、反応した線に光が走ります（粒をタップすると詳細表示）</p>
+
+  <div class="acts">
+    <button id="erase">書き直す</button>
+    <button id="undo">1つ戻す</button>
+    <button id="seed">お手本で予習</button>
+    <button id="fit">訓練する</button>
+    <button id="reset">リセット</button>
+  </div>
+
+  <p class="cap"><b>ニューロンの視点</b>　32個それぞれが「どこを見ているか」。<b>マスをタップ</b>すると、上の神経網でもそのニューロンだけが光ります</p>
   <canvas id="nv" aria-label="各ニューロンが見ている場所"></canvas>
 
   <section id="nvd" hidden aria-live="polite">
@@ -284,14 +310,6 @@ canvas#nvz {
 
   <p id="info" class="cap"></p>
 
-  <div class="acts">
-    <button id="erase">書き直す</button>
-    <button id="undo">1つ戻す</button>
-    <button id="seed">お手本で予習</button>
-    <button id="fit">訓練する</button>
-    <button id="reset">リセット</button>
-  </div>
-
   <p class="cap"><b>「訓練する」とは？</b>　いままで教えた字を全部、150周くりかえし勉強し直します（最初からやり直し）。正解をタップするたびに、続きから30周だけ軽く復習しています。「お手本で予習」は0〜9を各3個まとめて予習します。</p>
 </main>
 
@@ -301,10 +319,10 @@ canvas#nvz {
     <h2 id="pt">あなたの字を覚えるセイウチ</h2>
     <p>手書きの数字を、ニューラルネットが少しずつ覚えていく様子を眺めるアプリです。</p>
     <ol>
-      <li><b>書く</b>：数字を1つ書くと、セイウチが予想します。最初は何も知りません</li>
-      <li><b>教える</b>：下の数字ボタンで正解をタップ。教えるほどセイウチの見た目も進化します</li>
+      <li><b>書く</b>：下の枠に数字を書くと、手書き欄から伸びた32個のニューロンが反応して予想します</li>
+      <li><b>教える</b>：上の数字ボタンで正解をタップ。覚えるほどニューロンが得意な数字へ動き、セイウチも進化します</li>
       <li><b>すぐ試す</b>：「お手本で予習」を押すと、0〜9をまとめて予習してすぐ遊べます</li>
-      <li><b>のぞく</b>：「ニューロンの視点」のマスをタップすると、どの数字に反応するか詳しく見られます</li>
+      <li><b>のぞく</b>：ニューロンの粒や下の32マスをタップすると、どの数字に反応するか詳しく見られます</li>
     </ol>
     <button id="go">はじめる</button>
   </div>
@@ -312,17 +330,43 @@ canvas#nvz {
 
 <script>
 const el = id => document.getElementById(id);
+const stage = el('stage');
 const pad = el('pad'), ctx = pad.getContext('2d', { willReadFrequently: true });
 const nc = el('net'), ng = nc.getContext('2d');
 const mc = el('mc');
 const nv = el('nv'), nvg = nv.getContext('2d');
 const nvz = el('nvz'), nvzg = nvz.getContext('2d');
 const H = 32, KS = 'digit-lab-v1', KN = 'digit-lab-nn-v3', N10 = [0,1,2,3,4,5,6,7,8,9];
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let fresh = false, samples = [], sN = [], net = null;
 let ink = false, pointer = null, frame = 0, bounds = [256, 256, 0, 0], last;
 let busy = false, cur = null, doneTimer = 0, undoStack = [];
 let selN = -1, prevLv = 0;
+let curAct = null, curPred = null;
+
+/* --- 有機ニューロンの座標・配線・パルス状態 --- */
+const hash01 = s => { const x = Math.sin(s * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const nodes = Array.from({ length: H }, (_, j) => {
+  const bx = .07 + .86 * ((j + .2 + .6 * hash01(j * 3 + 1)) / H);
+  const by = .15 + .70 * hash01(j * 7 + 2);
+  const root = .10 + .80 * hash01(j * 11 + 3);
+  return {
+    bx, by, x: bx, y: by, tx: bx, ty: by,
+    baseRoot: root, root, tRoot: root,
+    sx: 0, sy: 0,
+    phase: hash01(j * 13 + 4) * 6.28,
+    spd: .7 + .8 * hash01(j * 17 + 5),
+    bendA: (hash01(j * 19 + 6) - .5) * 44,
+    bendB: (hash01(j * 23 + 7) - .5) * 44,
+    act: 0, kick: 0
+  };
+});
+let pulses = [];
+let padBox = { x: 0, y: 0, w: 0, h: 0 };
+let brainBox = { x: 0, y: 0, w: 0, h: 0 };
+let keyAnchors = [];
+let lastPulseT = 0;
 
 const norm = a => Float32Array.from(a, t => t / 255);
 const say = t => el('say').textContent = t;
@@ -467,6 +511,79 @@ function updateRank(announce) {
   prevLv = r.lv;
 }
 
+/* --- 学習した重みに合わせて、ニューロンの引っ越し先を計算 --- */
+function updateNodeTargets(snap) {
+  if (!net) return;
+  for (let j = 0; j < H; j++) {
+    const nd = nodes[j];
+    if (fresh || !keyAnchors.length || !brainBox.w) {
+      nd.tx = nd.bx;
+      nd.ty = nd.by;
+      nd.tRoot = nd.baseRoot;
+    } else {
+      let sumW = 0, sumX = 0, maxW = 0;
+      for (let k = 0; k < 10; k++) {
+        const w = net.W2[k * H + j];
+        if (w > 0) {
+          const pw = w * w;
+          const kx = Math.max(.04, Math.min(.96, (keyAnchors[k].x - brainBox.x) / brainBox.w));
+          sumW += pw;
+          sumX += pw * kx;
+          if (w > maxW) maxW = w;
+        }
+      }
+      const pull = Math.min(.78, maxW / 1.15);
+      const prefX = sumW > 1e-6 ? sumX / sumW : nd.bx;
+      const jitterX = (hash01(j * 29 + 9) - .5) * .10;
+      nd.tx = Math.max(.04, Math.min(.96, nd.bx * (1 - pull) + (prefX + jitterX) * pull));
+      const prefY = .16 + .64 * hash01(j * 31 + 11) - Math.min(.14, maxW * .09);
+      nd.ty = Math.max(.12, Math.min(.88, nd.by * (1 - pull * .6) + prefY * (pull * .6)));
+
+      let rxSum = 0, rwSum = 0;
+      const base = j * 256;
+      for (let i = 0; i < 256; i++) {
+        const w = net.W1[base + i];
+        if (w > 0) { rwSum += w; rxSum += w * ((i % 16) / 15); }
+      }
+      const prefRoot = rwSum > 1e-6 ? (.08 + .84 * (rxSum / rwSum)) : nd.baseRoot;
+      nd.tRoot = nd.baseRoot * (1 - pull * .7) + prefRoot * (pull * .7);
+    }
+    if (snap) { nd.x = nd.tx; nd.y = nd.ty; nd.root = nd.tRoot; }
+  }
+}
+
+function spawnPulses(h, burst) {
+  if (reduceMotion || !net || !h) return;
+  const hm = Math.max(...h, 1e-6);
+  const count = burst ? 6 : 2;
+  for (let c = 0; c < count; c++) {
+    if (pulses.length > 42) break;
+    let bestJ = (Math.random() * H) | 0;
+    for (let t = 0; t < 4; t++) {
+      const cand = (Math.random() * H) | 0;
+      if (h[cand] > h[bestJ]) bestJ = cand;
+    }
+    const act = h[bestJ] / hm;
+    if (act < .18) continue;
+    if (Math.random() < .42) {
+      pulses.push({
+        type: 'in', j: bestJ, branch: Math.random() < .5 ? 0 : 1,
+        t: 0, spd: .035 + .03 * act, pos: true
+      });
+    } else {
+      let bestK = (Math.random() * 10) | 0, bestAbs = 0;
+      for (let k = 0; k < 10; k++) {
+        const a = Math.abs(net.W2[k * H + bestJ]) * (.6 + .8 * Math.random());
+        if (a > bestAbs) { bestAbs = a; bestK = k; }
+      }
+      pulses.push({
+        type: 'out', j: bestJ, k: bestK,
+        t: 0, spd: .032 + .032 * act, pos: net.W2[bestK * H + bestJ] >= 0
+      });
+    }
+  }
+}
+
 function disarmReset() {
   const rb = el('reset');
   if (rb.dataset.arm) {
@@ -559,9 +676,15 @@ function train(scratch, E, pace, quick) {
     }
     const [n, v] = data[(Math.random() * data.length) | 0];
     const [h, p] = fwd(v);
-    drawNet(v, h, p);
+    curAct = h; curPred = p;
+    fresh = false;
+    updateNodeTargets(false);
+    for (let j = 0; j < H; j++) nodes[j].kick = Math.min(1, nodes[j].kick + .35);
+    spawnPulses(h, true);
+    drawNV(h);
+    if (reduceMotion) drawOrganicNet(performance.now());
     if (ep < E) { setTimeout(run, pace); return; }
-    busy = false; fresh = false; syncUI(); saveNet(); info();
+    busy = false; fresh = false; syncUI(); saveNet(); updateNodeTargets(false); info();
     const ok = sN.filter(([n, v]) => argmax(fwd(v)[1]) === n).length;
     mcs('done');
     say('できた！おぼえたよ〜 ✨（' + sN.length + '個中 ' + ok + '個正解）');
@@ -571,7 +694,7 @@ function train(scratch, E, pace, quick) {
       mcs('idle');
       el('bar').firstChild.style.width = '0';
       if (ink) predict();
-      else { say('数字を書いてみてね！'); drawNet(null); }
+      else { curAct = null; curPred = null; say('数字を書いてみてね！'); drawNV(null); if (reduceMotion) drawOrganicNet(performance.now()); }
     }, 2400);
   })();
 }
@@ -630,101 +753,208 @@ function seedSamples() {
   train(true, 90, 14, false);
 }
 
-/* --- ネットの可視化 --- */
-function redrawCurrent() {
-  if (!net) return;
-  if (cur && ink && !busy) { const [h, p] = fwd(cur); drawNet(cur, h, p); }
-  else if (!busy) drawNet(null);
-}
-
-function sizeNet() {
+/* --- 座標計測・リサイズ --- */
+function measureStage() {
+  const sr = stage.getBoundingClientRect();
+  if (!sr.width || !sr.height) return;
   const d = devicePixelRatio || 1;
-  nc.width = Math.round(nc.clientWidth * d);
-  nc.height = Math.round(nc.clientHeight * d);
+  nc.width = Math.round(sr.width * d);
+  nc.height = Math.round(sr.height * d);
+  const pr = pad.getBoundingClientRect();
+  const kr = el('keys').getBoundingClientRect();
+  padBox = { x: pr.left - sr.left, y: pr.top - sr.top, w: pr.width, h: pr.height };
+  keyAnchors = Array.from(el('keys').children).map(b => {
+    const r = b.getBoundingClientRect();
+    return { x: r.left - sr.left + r.width / 2, y: r.bottom - sr.top - 2 };
+  });
+  const topY = kr.bottom - sr.top + 14;
+  brainBox = {
+    x: 10, y: topY,
+    w: Math.max(40, sr.width - 20),
+    h: Math.max(40, padBox.y - topY - 18)
+  };
   nv.width = Math.round(nv.clientWidth * d);
   nv.height = Math.round(nv.clientHeight * d);
-  redrawCurrent();
 }
 
-function drawNet(v, h, p) {
-  if (!net || !nc.width || !nc.height) return;
-  const g = ng, W = nc.width, Hh = nc.height, d = devicePixelRatio || 1, pd = 10 * d;
-  const fg = (getComputedStyle(document.documentElement).getPropertyValue('--fg') || '#333').trim() || '#333';
+function sizeNet(snap) {
+  measureStage();
+  updateNodeTargets(Boolean(snap));
+  drawNV(curAct);
+  drawOrganicNet(performance.now());
+}
+
+/* --- 3次ベジェ曲線上の点 --- */
+function bezierPt(x0, y0, cx1, cy1, cx2, cy2, x1, y1, t) {
+  const u = 1 - t, tt = t * t, uu = u * u;
+  const uuu = uu * u, ttt = tt * t;
+  return [
+    uuu * x0 + 3 * uu * t * cx1 + 3 * u * tt * cx2 + ttt * x1,
+    uuu * y0 + 3 * uu * t * cy1 + 3 * u * tt * cy2 + ttt * y1
+  ];
+}
+
+function inCurve(j, branch, sec) {
+  const nd = nodes[j];
+  const off = branch === 0 ? -.035 : .035;
+  const rx = padBox.x + padBox.w * Math.max(.06, Math.min(.94, nd.root + off));
+  const ry = padBox.y + 3;
+  const sway = reduceMotion ? 0 : Math.sin(sec * nd.spd + nd.phase + branch * 2.1) * 6;
+  const bend = (branch === 0 ? nd.bendA : nd.bendB) * .7 + sway;
+  const dy = Math.max(24, ry - nd.sy);
+  return [
+    rx, ry,
+    rx + bend * .55, ry - dy * .42,
+    nd.sx - bend * .45, nd.sy + dy * .36,
+    nd.sx, nd.sy
+  ];
+}
+
+function outCurve(j, k, sec) {
+  const nd = nodes[j], ka = keyAnchors[k];
+  const h1 = hash01(j * 37 + k * 13 + 1) - .5;
+  const h2 = hash01(j * 53 + k * 19 + 2) - .5;
+  const sway = reduceMotion ? 0 : Math.sin(sec * (nd.spd * .8) + nd.phase + k) * 5;
+  const dy = Math.max(22, nd.sy - ka.y);
+  return [
+    nd.sx, nd.sy,
+    nd.sx + h1 * 68 + sway, nd.sy - dy * .45,
+    ka.x + h2 * 56 - sway * .6, ka.y + dy * .40,
+    ka.x, ka.y
+  ];
+}
+
+/* --- 有機ニューラルネットの描画 --- */
+function drawOrganicNet(ts) {
+  if (!net || !nc.width || !nc.height || !keyAnchors.length) return;
+  const d = devicePixelRatio || 1;
+  const W = nc.width / d, Hh = nc.height / d;
+  const sec = ts * .001;
+  const hm = curAct ? Math.max(...curAct, 1e-6) : 1;
+
+  for (let j = 0; j < H; j++) {
+    const nd = nodes[j];
+    const spd = reduceMotion ? 1 : .07;
+    nd.x += (nd.tx - nd.x) * spd;
+    nd.y += (nd.ty - nd.y) * spd;
+    nd.root += (nd.tRoot - nd.root) * spd;
+    const tgtAct = curAct ? curAct[j] / hm : 0;
+    nd.act += (tgtAct - nd.act) * (reduceMotion ? 1 : .2);
+    nd.kick *= .86;
+    const wx = reduceMotion ? 0 : Math.cos(sec * nd.spd + nd.phase) * 3.2 + (Math.random() - .5) * nd.kick * 3.5;
+    const wy = reduceMotion ? 0 : Math.sin(sec * nd.spd * 1.15 + nd.phase) * 2.6 + (Math.random() - .5) * nd.kick * 3.5;
+    nd.sx = brainBox.x + nd.x * brainBox.w + wx;
+    nd.sy = brainBox.y + nd.y * brainBox.h + wy;
+  }
+
+  if (curAct && !busy && ts - lastPulseT > 160) {
+    lastPulseT = ts;
+    spawnPulses(curAct, false);
+  }
+
+  const g = ng;
+  g.setTransform(d, 0, 0, d, 0, 0);
   g.clearRect(0, 0, W, Hh);
-  const ts = Math.min(Hh * .46, W * .18), tx = 6 * d, ty = (Hh - ts) / 2;
-  const xh = W * .55, xo = W - 16 * d;
-  const hy = j => pd + (Hh - 2 * pd) * (j + .5) / H;
-  const oy = k => pd + (Hh - 2 * pd) * (k + .5) / 10;
-  const hm = h ? Math.max(...h, 1e-6) : 1;
+  g.lineCap = 'round';
+
   const hasSel = selN >= 0;
 
-  for (const f of [.12, .37, .63, .88]) {
-    for (let j = 0; j < H; j++) {
-      const pick = j === selN;
-      const a = hasSel ? (pick ? .7 : .03) : (.04 + (h ? .45 * h[j] / hm : .05));
-      g.lineWidth = (pick ? 1.4 : .7) * d;
-      g.strokeStyle = pick ? 'rgba(255,185,56,' + a + ')' : 'rgba(70,190,150,' + a + ')';
-      g.beginPath(); g.moveTo(tx + ts, ty + ts * f); g.lineTo(xh, hy(j)); g.stroke();
-    }
-  }
-  const cw = (j, k) => (h ? h[j] / hm : 1) * net.W2[k * H + j];
-  let cm = 1e-6;
-  for (let k = 0; k < 10; k++) for (let j = 0; j < H; j++) cm = Math.max(cm, Math.abs(cw(j, k)));
-  let sm = 1e-6;
-  if (hasSel) for (let k = 0; k < 10; k++) sm = Math.max(sm, Math.abs(net.W2[k * H + selN]));
-
-  for (let k = 0; k < 10; k++) {
-    for (let j = 0; j < H; j++) {
-      const pick = j === selN;
-      if (hasSel && !pick) {
-        const c = cw(j, k) / cm;
-        g.lineWidth = .5 * d;
-        g.strokeStyle = (c > 0 ? 'rgba(60,185,145,' : 'rgba(110,150,255,') + (.02 + .08 * Math.abs(c)) + ')';
-      } else if (pick) {
-        const c = net.W2[k * H + j] / sm;
-        g.lineWidth = (1 + 1.4 * Math.abs(c)) * d;
-        g.strokeStyle = (c > 0 ? 'rgba(60,185,145,' : 'rgba(110,150,255,') + (.15 + .8 * Math.abs(c)) + ')';
-      } else {
-        const c = cw(j, k) / cm;
-        g.lineWidth = .7 * d;
-        g.strokeStyle = (c > 0 ? 'rgba(60,185,145,' : 'rgba(110,150,255,') + (.03 + (h ? .65 : .25) * Math.abs(c)) + ')';
-      }
-      g.beginPath(); g.moveTo(xh, hy(j)); g.lineTo(xo, oy(k)); g.stroke();
-    }
-  }
-  g.strokeStyle = 'rgba(120,170,150,.6)'; g.lineWidth = 1.5 * d; g.strokeRect(tx, ty, ts, ts);
-  if (v) {
-    g.fillStyle = fg;
-    const c = ts / 16;
-    for (let i = 0; i < 256; i++) {
-      if (v[i] > .05) {
-        g.globalAlpha = v[i];
-        g.fillRect(tx + (i % 16) * c, ty + Math.floor(i / 16) * c, c, c);
-      }
-    }
-    g.globalAlpha = 1;
-  }
+  /* 1. 手書き欄 → ニューロン（有機的な根っこ） */
   for (let j = 0; j < H; j++) {
+    const nd = nodes[j];
     const pick = j === selN;
-    const r0 = Math.min(2.6 * d, (Hh - 2 * pd) / H * .42);
-    g.fillStyle = pick ? '#ffb938' : 'rgba(70,190,150,' + (hasSel ? .2 : (.25 + .75 * (h ? h[j] / hm : 0))) + ')';
-    g.beginPath(); g.arc(xh, hy(j), pick ? r0 * 1.6 : r0, 0, 7); g.fill();
+    const a = hasSel
+      ? (pick ? .82 : .06)
+      : (curAct ? .07 + .55 * nd.act : .14);
+    g.lineWidth = pick ? 2.1 : (curAct ? .8 + 1.1 * nd.act : .9);
+    g.strokeStyle = pick ? 'rgba(255,185,56,' + a + ')' : 'rgba(60,185,145,' + a + ')';
+    for (let b = 0; b < 2; b++) {
+      const [x0, y0, c1x, c1y, c2x, c2y, x1, y1] = inCurve(j, b, sec);
+      g.beginPath(); g.moveTo(x0, y0); g.bezierCurveTo(c1x, c1y, c2x, c2y, x1, y1); g.stroke();
+    }
   }
-  const mx = p ? Math.max(...p) : 1, r = Math.min(8 * d, (Hh - 2 * pd) / 10 * .46);
-  g.font = 'bold ' + (9 * d) + 'px system-ui';
-  g.textAlign = 'center'; g.textBaseline = 'middle';
-  for (let k = 0; k < 10; k++) {
-    g.fillStyle = 'rgba(70,190,150,' + (.2 + .8 * (p ? p[k] : 0)) + ')';
-    g.beginPath(); g.arc(xo, oy(k), r, 0, 7); g.fill();
-    if (p && p[k] === mx) { g.strokeStyle = fg; g.lineWidth = 1.5 * d; g.stroke(); }
-    g.fillStyle = fg; g.fillText(k, xo, oy(k) + .5 * d);
+
+  /* 2. ニューロン → 0〜9ボタン（強い結びつき上位4本、選択中は全10本） */
+  let wMax = 1e-6;
+  for (let i = 0; i < net.W2.length; i++) wMax = Math.max(wMax, Math.abs(net.W2[i]));
+
+  for (let j = 0; j < H; j++) {
+    const nd = nodes[j];
+    const pick = j === selN;
+    const list = [];
+    for (let k = 0; k < 10; k++) list.push({ k, w: net.W2[k * H + j] });
+    list.sort((a, b) => Math.abs(b.w) - Math.abs(a.w));
+    const lim = pick ? 10 : 4;
+    let locMax = wMax;
+    if (pick) locMax = Math.max(1e-6, Math.abs(list[0].w));
+
+    for (let m = 0; m < lim; m++) {
+      const { k, w } = list[m];
+      const normW = Math.min(1, Math.abs(w) / locMax);
+      let alpha, lw;
+      if (hasSel && !pick) {
+        alpha = .03 + .05 * normW;
+        lw = .6;
+      } else if (pick) {
+        alpha = .18 + .78 * normW;
+        lw = .9 + 1.8 * normW;
+      } else if (curAct) {
+        const sig = nd.act * normW;
+        alpha = .04 + .72 * sig;
+        lw = .7 + 1.5 * sig;
+      } else {
+        alpha = .06 + .24 * normW;
+        lw = .75 + .6 * normW;
+      }
+      g.lineWidth = lw;
+      g.strokeStyle = (w >= 0 ? 'rgba(60,185,145,' : 'rgba(110,150,255,') + alpha + ')';
+      const [x0, y0, c1x, c1y, c2x, c2y, x1, y1] = outCurve(j, k, sec);
+      g.beginPath(); g.moveTo(x0, y0); g.bezierCurveTo(c1x, c1y, c2x, c2y, x1, y1); g.stroke();
+    }
   }
-  drawNV(h);
+
+  /* 3. 光の粒（パルス） */
+  for (let i = pulses.length - 1; i >= 0; i--) {
+    const p = pulses[i];
+    p.t += p.spd;
+    if (p.t >= 1) { pulses.splice(i, 1); continue; }
+    const cv = p.type === 'in' ? inCurve(p.j, p.branch, sec) : outCurve(p.j, p.k, sec);
+    const [px, py] = bezierPt(...cv, p.t);
+    const fade = Math.sin(p.t * Math.PI);
+    g.fillStyle = p.pos ? 'rgba(60,215,165,' + (.9 * fade) + ')' : 'rgba(120,165,255,' + (.85 * fade) + ')';
+    g.beginPath(); g.arc(px, py, 2.7, 0, 7); g.fill();
+  }
+
+  /* 4. ニューロン本体（32個の粒） */
+  for (let j = 0; j < H; j++) {
+    const nd = nodes[j];
+    const pick = j === selN;
+    const rad = pick ? 6.2 : (3.2 + 2.4 * nd.act + nd.kick * 1.1);
+    if (nd.act > .35 || pick) {
+      g.fillStyle = pick ? 'rgba(255,185,56,.28)' : 'rgba(60,195,155,' + (.24 * nd.act) + ')';
+      g.beginPath(); g.arc(nd.sx, nd.sy, rad + 4, 0, 7); g.fill();
+    }
+    g.fillStyle = pick
+      ? '#ffb938'
+      : 'rgba(60,185,145,' + (hasSel ? .22 : (.34 + .66 * nd.act)) + ')';
+    g.beginPath(); g.arc(nd.sx, nd.sy, rad, 0, 7); g.fill();
+    g.strokeStyle = pick ? '#fff' : 'rgba(255,255,255,.75)';
+    g.lineWidth = pick ? 1.8 : 1;
+    g.stroke();
+  }
+}
+
+function startLoop() {
+  if (reduceMotion) return;
+  (function loop(ts) {
+    drawOrganicNet(ts);
+    requestAnimationFrame(loop);
+  })(performance.now());
 }
 
 /* --- ニューロンの視点: 隠れ層32個の重み（16x16）を絵にする --- */
 function drawNV(h) {
-  if (!nv.width || !nv.height) return;
+  if (!nv.width || !nv.height || !net) return;
   const g = nvg, W = nv.width, C = 8, t = W / C, d = devicePixelRatio || 1;
   const hm = h ? Math.max(...h, 1e-6) : 1;
   g.clearRect(0, 0, W, nv.height);
@@ -797,30 +1027,51 @@ function renderNeuronDetail(h) {
     '　<b>抑える(青)</b>: ' + (neg.length ? neg.join(' ') : 'まだなし');
 }
 
+function selectNeuron(j) {
+  selN = (selN === j) ? -1 : j;
+  drawNV(curAct);
+  if (reduceMotion) drawOrganicNet(performance.now());
+}
+
+nc.onclick = e => {
+  const sr = stage.getBoundingClientRect();
+  const x = e.clientX - sr.left, y = e.clientY - sr.top;
+  let best = -1, bestD = 24;
+  for (let j = 0; j < H; j++) {
+    const dist = Math.hypot(nodes[j].sx - x, nodes[j].sy - y);
+    if (dist < bestD) { bestD = dist; best = j; }
+  }
+  if (best >= 0) selectNeuron(best);
+  else if (selN >= 0) selectNeuron(selN);
+};
+
 nv.onclick = e => {
   const rect = nv.getBoundingClientRect();
   const col = Math.max(0, Math.min(7, Math.floor((e.clientX - rect.left) / rect.width * 8)));
   const row = Math.max(0, Math.min(3, Math.floor((e.clientY - rect.top) / rect.height * 4)));
-  const j = row * 8 + col;
-  selN = (selN === j) ? -1 : j;
-  redrawCurrent();
-  if (busy) renderNeuronDetail(null);
+  selectNeuron(row * 8 + col);
 };
 
-el('nvd-x').onclick = () => { selN = -1; redrawCurrent(); if (busy) renderNeuronDetail(null); };
+el('nvd-x').onclick = () => {
+  selN = -1;
+  drawNV(curAct);
+  if (reduceMotion) drawOrganicNet(performance.now());
+};
 
 /* --- 予測・教える --- */
 function predict() {
   frame = 0;
   if (!ink || busy) return;
   const v = norm(vector()), [h, p] = fwd(v), m = Math.max(...p), k = argmax(p);
-  cur = v;
+  cur = v; curAct = h; curPred = p;
   N10.forEach(n => {
     const e = el('keys').children[n];
     e.querySelector('.pct').textContent = Math.round(100 * p[n]) + '%';
     e.classList.toggle('best', p[n] === m);
   });
-  drawNet(v, h, p);
+  drawNV(h);
+  spawnPulses(h, false);
+  if (reduceMotion) drawOrganicNet(performance.now());
   say(fresh ? 'まだ何も知らないよ。正解の数字をタップして教えてね！' : 'もしかして「' + k + '」？ ' + Math.round(100 * m) + '%');
 }
 
@@ -833,7 +1084,11 @@ function clearPad() {
     e.classList.remove('best');
   }
   syncUI();
-  if (!busy) drawNet(null);
+  if (!busy) {
+    curAct = null; curPred = null;
+    drawNV(null);
+    if (reduceMotion) drawOrganicNet(performance.now());
+  }
 }
 
 function teach(n) {
@@ -908,18 +1163,19 @@ el('undo').onclick = () => {
     fresh = u.fresh;
     saveSamples();
     if (fresh) { try { localStorage.removeItem(KN); } catch {} } else saveNet();
-    syncCounts(); syncUI(); updateRank(false); info();
+    syncCounts(); syncUI(); updateRank(false); updateNodeTargets(false); info();
     if (ink) predict();
     else {
-      drawNet(null);
+      curAct = null; curPred = null; drawNV(null);
+      if (reduceMotion) drawOrganicNet(performance.now());
       say(fresh ? 'まだ何も知らないよ。正解の数字をタップして教えてね！' : '1つ前に戻したよ。数字を書いてみてね！');
     }
     toast(u.label + ' を取り消しました');
   } else {
     const [lastN] = samples.pop(); sN.pop(); saveSamples();
     if (!samples.length) { init(); fresh = true; try { localStorage.removeItem(KN); } catch {} }
-    syncCounts(); syncUI(); updateRank(false); info();
-    if (ink) predict(); else drawNet(null);
+    syncCounts(); syncUI(); updateRank(false); updateNodeTargets(false); info();
+    if (ink) predict(); else { curAct = null; curPred = null; drawNV(null); if (reduceMotion) drawOrganicNet(performance.now()); }
     say(fresh ? '教えた字が0個になったよ。また教えてね！' : '直近の「' + lastN + '」を消したよ（反映するには「訓練する」を押してね）');
     toast('「' + lastN + '」を削除しました');
   }
@@ -941,8 +1197,9 @@ el('reset').onclick = () => {
   try { localStorage.removeItem(KS); localStorage.removeItem(KN); }
   catch { say('保存データを削除できませんでした。もう一度お試しください。'); return; }
   const n0 = samples.length;
-  samples = []; sN = []; undoStack = []; selN = -1; init(); fresh = true;
-  syncCounts(); updateRank(false); clearPad(); info();
+  samples = []; sN = []; undoStack = []; selN = -1; pulses = [];
+  init(); fresh = true;
+  syncCounts(); updateRank(false); updateNodeTargets(false); clearPad(); info();
   say('リセットしたよ。正解の数字をタップして教えてね！');
   toast('リセット完了：教えた字 ' + n0 + '個を消して、重みを乱数で作り直しました');
 };
@@ -955,12 +1212,17 @@ pop.onclick = e => { if (e.target === pop) closePop(); };
 addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) closePop(); });
 try { if (localStorage.getItem('digit-lab-intro-v1')) pop.hidden = true; } catch {}
 
-addEventListener('resize', sizeNet);
+if (typeof ResizeObserver !== 'undefined') {
+  new ResizeObserver(() => sizeNet(false)).observe(stage);
+}
+addEventListener('resize', () => sizeNet(false));
+
 fresh = !net;
 if (!net) init();
 prevLv = calcRank().lv;
-syncCounts(); updateRank(false); sizeNet(); clearPad(); info();
+syncCounts(); updateRank(false); sizeNet(true); clearPad(); info();
 say(fresh ? '数字を書いて、正解の数字をタップして教えてね！' : '数字を書いてみてね！');
+startLoop();
 </script>
 </body>
 </html>
